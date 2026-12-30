@@ -1,0 +1,80 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>GolCep</title>
+<meta name="claude:search" content="GolCep, örnek verili koyu temalı futbol uygulaması taslağı. Maç listesi, yan menü, lig çarkı, transfer borsası, puan durumu ve takım sayfası vardır.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#151844;--card:#1f2354;--hi:#2c3170;--ink:#f3f4ff;--mu:#969cc8;--vi:#8c8aff;--tq:#48d7cf;--up:#3ddc84;--dn:#ff5570}
+*{box-sizing:border-box}body{margin:0 auto;max-width:480px;background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif;padding:0 10px 92px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}small{color:var(--mu);font-size:11px}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 2px}header b{font-size:22px;color:var(--vi);letter-spacing:-1px}header button{font-size:20px;width:32px}
+.sc{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.p{flex:none;background:var(--card);border-radius:18px;padding:7px 13px;text-align:center}.on{background:linear-gradient(90deg,var(--vi),var(--tq))!important;color:#10122f;font-weight:600}
+.c{background:var(--card);border-radius:14px;margin:9px 0;overflow:hidden}.h{display:flex;justify-content:space-between;background:var(--hi);padding:10px 12px;font-weight:600;width:100%}
+.r{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #ffffff0d;width:100%;text-align:left}.g{flex:1;min-width:0}
+.m{display:grid;grid-template-columns:38px 1fr 30px 1fr 18px;gap:4px;align-items:center;padding:10px;border-top:1px solid #ffffff0d}.m button.t:first-of-type{text-align:right}
+i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 9px system-ui;vertical-align:middle;flex:none;color:#fff;text-shadow:0 0 3px #000}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:464px;margin:auto;display:flex;background:#1b2b50;border-radius:24px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav button{flex:1;padding:6px 0;border-radius:18px;font-size:10px;color:var(--tq)}nav span{display:block;font-size:19px}nav .act{background:var(--hi)}
+#o{position:fixed;inset:0;background:#0a0c26dd;display:none;z-index:5}#d{width:80%;max-width:340px;height:100%;background:var(--bg);overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 20px}
+#w{position:absolute;bottom:90px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:0 20px}#w button{width:82px;height:82px;border-radius:50%;background:#fff;color:#151844;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--dn)}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:9px 3px;border-top:1px solid #ffffff0d}td:nth-child(2){text-align:left}th{color:var(--mu);font-weight:500}
+</style></head><body><header></header><main></main><nav></nav><div id="o"></div>
+<script>
+let tab="Maçlar",sub="Borsa",lg="Süper Lig",team="",day=1,tt="Genel";
+const $=s=>document.querySelector(s),map=(a,f)=>a.map(f).join("");
+const ic=n=>`<i style="background:hsl(${[...n].reduce((a,c)=>a+c.charCodeAt(),0)*7%360} 60% 45%)">${n.slice(0,2)}</i>`;
+const L={"Süper Lig":["Galatasaray","Fenerbahçe","Trabzonspor","Beşiktaş","Samsunspor","Göztepe"],"Premier Lig":["Arsenal","Liverpool","Chelsea","Newcastle","Fulham","Everton"],"LaLiga":["Barcelona","Real Madrid","Atlético","Sevilla","Betis","Valencia"],"Serie A":["Inter","Napoli","Milan","Juventus","Roma","Lazio"]};
+const pills=(a,cur,k)=>`<div class="sc">${map(a,x=>`<button class="p ${x==cur?'on':''}" data-${k}="${x}">${x}</button>`)}</div>`;
+const tm=t=>`<button class="t" data-team="${t}">${t} ${ic(t)}</button>`;
+const box=(h,b)=>`<div class="c"><div class="h">${h}</div>${b}</div>`;
+const table=l=>box(l+" puan durumu",`<table><tr><th>#<th>Takım<th>O<th>G<th>B<th>M<th>P</tr>${map(L[l].map((t,i)=>[t,12-i*2,2+i%2]),([t,g,b],i)=>`<tr><td style="color:${i<2?'var(--tq)':i>3?'var(--dn)':''}">${i+1}<td><button data-team="${t}">${ic(t)} ${t}</button><td>16<td>${g}<td>${b}<td>${16-g-b}<td><b>${g*3+b}</b>`)}</table>`);
+const players=[["Deniz Örnek","Orta saha",91],["Luka Deneme","Forvet",74],["Marco Taslak","Stoper",47],["Efe Demo","Kanat",22]];
+const prow=([n,p,v],i)=>`<div class="r">${ic(n)}<div class="g">${n}<br><small>${p} · ${["Anlaşma","Teklif","Görüşme","Söylenti"][i]}</small></div><svg width="60" height="22"><polyline fill="none" stroke="#3ddc84" stroke-width="2" points="0,20 15,18 30,${20-v/8} 45,${18-v/7} 60,${21-v/5}"/></svg><b>%${v}</b></div>`;
+function draw(){let h="";
+if(team){h=box(`<span>${ic(team)} ${team}</span><button data-back="1">✕ Kapat</button>`,"")+pills(["Genel","Puan","Kadro"],tt,"tt");
+ if(tt=="Genel")h+=box("Bu sezon",`<div class="r"><svg width="90" height="90" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#ffffff22" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#8c8aff" stroke-width="4" stroke-dasharray="59 95" transform="rotate(-90 18 18)"/><text x="18" y="21" fill="#fff" font-size="8" text-anchor="middle">%63</text></svg><div class="g">19 maç<br><span class="up">12 galibiyet</span> · 3 beraberlik · <span class="dn">4 mağlubiyet</span></div></div>`)+box("Son maçlarda gol",`<div class="r" style="align-items:end">${map([3,2,2,1,5,2,1,4],n=>`<div class="g" style="height:${n*14}px;background:var(--vi);border-radius:4px;text-align:center">${n}</div>`)}</div>`);
+ else if(tt=="Puan")h+=table(Object.keys(L).find(k=>L[k].includes(team)));else h+=box("Kadro (örnek)",map(players,prow))}
+else if(tab=="Maçlar"){h=`<div class="sc">${map(["Dün","Bugün","Yarın","Cum","Cmt"],(d,i)=>`<button class="p ${i==day?'on':''}" data-day="${i}">${d}</button>`)}</div>`+map(Object.entries(L),([l,t])=>`<details class="c" open><summary class="h">${l}</summary>${map([0,1,2],i=>`<div class="m"><small>${day?20+i+":00":"MS"}</small>${tm(t[(i+day)%3])}<b>${day?"vs":(i+1)+"-"+i}</b><button class="t" data-team="${t[3+i]}" style="text-align:left">${ic(t[3+i])} ${t[3+i]}</button><button data-star="1">☆</button></div>`)}</details>`)}
+else if(tab=="Yapay Zeka"){h=box("Maç analizi",`<div class="r">Bir maç seç:</div>${pills(["Galatasaray","Arsenal","Barcelona","Inter"],lg,"ai")}<div class="r" id="ai">Takıma dokun, örnek tahmin burada görünsün.</div>`)}
+else if(tab=="Ligler"){h=pills(Object.keys(L),lg,"lg")+table(lg)}
+else if(tab=="Transfer"){h=pills(["Borsa","Kulis","Resmi","Kulüpler"],sub,"sub")+box(`<span>Transfer endeksi<br><small>son 24 saat</small></span><span>67,7 <span class="up">▲5</span></span>`,"");
+ if(sub=="Borsa")h+=box("Canlı tahta",map(players,prow));
+ if(sub=="Kulis")h+=map(players,([n,p,v])=>box(`Örnek Kaynak <small>45 dk önce</small>`,`<div class="r">${n} için görüşmelerin sürdüğü konuşuluyor.</div><div class="r">${ic(n)}<div class="g">${n}<br><small>${p}</small></div><b>%${v}</b></div>`));
+ if(sub=="Resmi")h+=box("Resmi transferler",map(players,([n,p])=>`<div class="r">${ic(n)}<div class="g">${n} <span class="up">✓</span><br><small>${p}</small></div><small>Kiralık</small></div>`));
+ if(sub=="Kulüpler")h+=box("Gelen ve giden",map(L["Süper Lig"],(t,i)=>`<button class="r" data-team="${t}">${ic(t)}<span class="g">${t}</span><span class="up">${i%3} gelen</span><span class="dn">${(i+1)%3} giden</span></button>`))}
+else h=box("Öne çıkanlar (örnek)",map(["Haftanın oyuncusu: Deniz Örnek","Gol krallığı: Luka Deneme, 14 gol","Asist krallığı: Efe Demo, 9 asist"],x=>`<div class="r">🔥 ${x}</div>`));
+$("header").innerHTML=`<button data-menu="1" aria-label="Menü">☰</button><b>golcep</b><span></span>`;
+$("main").innerHTML=h+"<small>Skorlar, puanlar ve oyuncular örnektir.</small>";
+$("nav").innerHTML=map([["Maçlar","⚽"],["Yapay Zeka","✨"],["Ligler","🏆"],["Transfer","📈"],["Öne Çıkan","🔥"]],([n,e])=>`<button data-tab="${n}" class="${n==tab?'act':''}"><span>${e}</span>${n}</button>`)}
+const menu=()=>`<div id="d"><h2>Menü</h2>${map([["Ligler ve takımlar",[["Puan durumları","Ligler"],["Transferler","Transfer"]]],["Araçlar",[["Maç analizi","Yapay Zeka"]]],["Keşfet",[["Maçlar","Maçlar"],["Öne çıkanlar","Öne Çıkan"]]]],([t,a])=>box(t,map(a,([n,g])=>`<button class="r" data-tab="${g}"><span class="g">${n}</span>›</button>`)))}</div>`;
+document.addEventListener("click",e=>{const o=$("#o"),el=e.target.closest("button");if(e.target==o){o.style.display="none";return}if(!el)return;const d=el.dataset;
+if(d.menu){o.innerHTML=menu();o.style.display="block";return}
+if(d.star){el.textContent=el.textContent=="☆"?"★":"☆";return}
+if(d.ai){$("#ai").innerHTML=`${d.ai} için örnek tahmin: galibiyet %52, beraberlik %27, mağlubiyet %21`;return}
+if(d.tab=="Ligler"&&el.closest("nav")){o.innerHTML=`<div id="w">${map(Object.keys(L),l=>`<button data-lg="${l}" data-go="1">${l}</button>`)}</div>`;o.style.display="block";return}
+if(d.tab){tab=d.tab;team=""}if(d.lg){lg=d.lg;if(d.go)tab="Ligler",team=""}if(d.sub)sub=d.sub;if(d.day)day=+d.day;if(d.team){team=d.team;tt="Genel"}if(d.tt)tt=d.tt;if(d.back)team="";
+o.style.display="none";draw()});draw();
+</script><style>
+.m b{cursor:pointer;background:var(--hi);border-radius:8px;text-align:center;padding:5px 0}select,input{width:100%;padding:11px;border-radius:12px;border:0;background:var(--hi);color:var(--ink);font:inherit}
+.pb{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:0 12px 12px}.bar{flex:1;height:7px;background:#ffffff18;border-radius:5px;overflow:hidden}.bar u{display:block;height:100%;background:var(--tq)}
+</style>
+<script>
+const all=Object.values(L).flat();let A=all[0],B=all[1],fav=[];
+try{fav=JSON.parse(localStorage.getItem("gcfav"))||[]}catch(e){}
+function st(t){const i=Object.values(L).find(a=>a.includes(t)).indexOf(t),g=12-i*2,b=2+i%2,m=16-g-b;return{g,b,m,p:g*3+b,at:+(2.3-i*.25).toFixed(2),ye:+(.8+i*.22).toFixed(2)}}
+function model(h,a){const x=st(h),y=st(a),lh=(x.at+y.ye)/2*1.12,la=(y.at+x.ye)/2*.9,po=(l,k)=>Math.exp(-l)*l**k/[1,1,2,6,24,120,720,5040,40320][k];let w=0,d=0,l=0,ov=0,kg=0,sc=[];
+for(let i=0;i<9;i++)for(let j=0;j<9;j++){const p=po(lh,i)*po(la,j);i>j?w+=p:i==j?d+=p:l+=p;if(i+j>2)ov+=p;if(i&&j)kg+=p;sc.push([p,i+"-"+j])}
+const T=w+d+l,pc=v=>Math.round(v/T*100);sc.sort((a,b)=>b[0]-a[0]);return{lh,la,w:pc(w),d:pc(d),l:pc(l),ov:pc(ov),kg:pc(kg),sc:sc.slice(0,3).map(s=>[s[1],pc(s[0])])}}
+function report(h,a){const r=model(h,a),x=st(h),y=st(a),row=(n,u,v)=>`<div class="r"><b>${u}</b><div class="bar"><u style="width:${u/(u+v||1)*100}%"></u></div><small>${n}</small><div class="bar"><u style="width:${v/(u+v||1)*100}%;background:var(--vi)"></u></div><b>${v}</b></div>`;
+return box(`<span>${ic(h)} ${h}</span><span>${a} ${ic(a)}</span>`,`<div class="r"><span class="g">Ev ${r.w}%</span><span>Beraberlik ${r.d}%</span><span class="g" style="text-align:right">Deplasman ${r.l}%</span></div><div class="pb"><span style="width:${r.w}%;background:var(--tq)"></span><span style="width:${r.d}%;background:#777ca8"></span><span style="width:${r.l}%;background:var(--vi)"></span></div>`)+box("Karşılaştırma",row("Puan",x.p,y.p)+row("Galibiyet",x.g,y.g)+row("Gol ort.",x.at,y.at)+row("Yenen ort.",x.ye,y.ye))+box("Model tahmini",`<div class="r">Gol beklentisi: ${r.lh.toFixed(2)} - ${r.la.toFixed(2)}</div><div class="r">2,5 üst: %${r.ov} · Karşılıklı gol: %${r.kg}</div><div class="r">Olası skorlar: ${r.sc.map(s=>s[0]+" (%"+s[1]+")").join(", ")}</div><div class="r"><small>Poisson modeli, örnek verilerle hesaplanır. Bahis tavsiyesi değildir.</small></div>`)}
+const sel=(id,v)=>`<select id="${id}">${map(all,t=>`<option ${t==v?"selected":""}>${t}</option>`)}</select>`;
+const sheet=h=>{$("#o").innerHTML=`<div id="d" style="width:100%;max-width:480px;margin:auto"><button class="p" data-x="1">✕ Kapat</button>${h}</div>`;$("#o").style.display="block"};
+const old=draw;draw=function(){old();$("header span").innerHTML='<button data-find="1" aria-label="Ara">🔍</button>';
+if(!team&&tab=="Yapay Zeka")$("main").innerHTML=box("Takımları seç",`<div class="r">${sel("A",A)}${sel("B",B)}</div>`)+(A==B?"<p>İki farklı takım seç.</p>":report(A,B));
+if(!team&&tab=="Öne Çıkan")$("main").insertAdjacentHTML("afterbegin",box("Favori takımların",fav.length?map(fav,t=>`<button class="r" data-team="${t}">${ic(t)} ${t}</button>`):'<div class="r">Takım sayfasındaki yıldıza dokunarak ekle.</div>'));
+if(team)$("main").insertAdjacentHTML("afterbegin",`<button class="p" data-fv="1">${fav.includes(team)?"★ Favoride":"☆ Favoriye ekle"}</button>`)};
+document.addEventListener("change",e=>{if(e.target.id=="A")A=e.target.value,draw();if(e.target.id=="B")B=e.target.value,draw()});
+document.addEventListener("input",e=>{if(e.target.id=="q")$("#res").innerHTML=map(all.filter(t=>t.toLocaleLowerCase("tr").includes(e.target.value.toLocaleLowerCase("tr"))),t=>`<button class="r" data-team="${t}">${ic(t)} ${t}</button>`)});
+document.addEventListener("click",e=>{const s=e.target.closest(".m b"),el=e.target.closest("button");
+if(s){const t=s.parentNode.querySelectorAll("[data-team]");sheet(report(t[0].dataset.team,t[1].dataset.team));return}
+if(!el)return;if(el.dataset.x){$("#o").style.display="none";e.stopPropagation()}
+if(el.dataset.find){sheet('<p><input id="q" placeholder="Takım ara"></p><div id="res" class="c"></div>');e.stopPropagation()}
+if(el.dataset.fv){fav=fav.includes(team)?fav.filter(t=>t!=team):[...fav,team];try{localStorage.setItem("gcfav",JSON.stringify(fav))}catch(x){}draw();e.stopPropagation()}},true);
+draw();
+</script></body></html>
